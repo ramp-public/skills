@@ -1110,7 +1110,9 @@ Present the preview plainly and exactly as returned — never estimate or recomp
 If `is_currently_cancellable` is `false`, the booking cannot be self-serve cancelled right
 now: explain the returned `blocked_reason`, do **not** ask for confirmation or call
 `--confirm`, and route the traveler to the returned booking-specific `support` channel
-(especially when `available_via_support` is `true`).
+(especially when `available_via_support` is `true`). When the preview lists
+`cancellable_legs`, those flights can still be cancelled on their own: also ask which one the
+traveler wants to cancel (see "Cancelling one flight of a booking").
 
 Then **stop and ask for a clear yes on those exact terms**. Confirmation must be a new,
 explicit user-authored answer to the presented preview — earlier cancellation intent
@@ -1137,9 +1139,13 @@ rest, preview with that flight's `flight_leg_index`: its 0-based position in the
   booking (omit `flight_leg_index`) and present it as above; the yes is not approval of its
   terms. On a no, change nothing and offer the preview's `support`.
 - An entire-booking preview's `cancellable_legs` lists the flights that can be cancelled on
-  their own, each with its `flight_leg_index` and that flight's share of the entire-booking
-  quote. A null amount is unknown, not zero. Preview a flight with its `flight_leg_index`
-  before presenting its terms for approval.
+  their own, each with its `flight_leg_index`. When `quoted_separately` is `true`, its
+  amounts come from that flight's own quote; otherwise they are its share of the
+  entire-booking quote. A null amount is unknown, not zero. `legs_requiring_support` lists
+  flights whose own quote was refused, with the reason in `cancellation_statement`: route those
+  to the returned `support`. Neither list is covered by the entire-booking `preview_id`.
+  Preview a flight with its `flight_leg_index` after the traveler picks it, and get approval of
+  that preview before confirming.
 
 Confirm one flight at a time, passing the preview's `flight_leg_index` with `--confirm`.
 
