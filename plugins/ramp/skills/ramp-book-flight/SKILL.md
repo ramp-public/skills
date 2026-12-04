@@ -42,8 +42,8 @@ unavailable, explain which part of the trip you cannot complete rather than gues
 - ✅ **Pick seats before booking** — optional, preference-aware, free-first (see
   "Seat selection"). Save seats before booking, never on the confirm call.
 - ✅ **List and apply flight credits** — show which flights may accept them and apply the
-  traveler's chosen credit to a previewed booking, where the account has flight credits
-  (see "Flight credits").
+  traveler's chosen credit to a previewed booking when supported by the returned credit
+  and quote (see "Flight credits").
 - ✅ **Cancel an existing flight booking** — preview the exact terms, confirm only on an explicit
   yes (see "Cancelling a flight booking"). Availability is per-business; degrade gracefully when
   the command is missing.
@@ -944,16 +944,18 @@ Use these tools when relevant; reuse results already obtained for this booking.
   degrade gracefully to `travel bookings` / `GetBookings`.
 
 - **`travel flight-credits`** (CLI) / `GetAirlineCredits` (MCP) — the traveler's flight
-  credits; see "Flight credits". Present only where the account has flight credits.
+  credits from all flight providers; see "Flight credits". Availability does not mean
+  the traveler has credits or can apply them here.
 
 ## Flight credits
 
-Flight credits (airline credits, unused ticket value) appear only where the account has
-them enabled. Before answering a credit question, check your available tools. If
-`travel flight-credits` / `GetAirlineCredits` is not among them, do not offer or promise
-to look credits up: reply in that turn that flight credits can't be checked here and
-point the traveler to Ramp Travel. When no credit fields come back on a search or
-preview, do not mention credits. Never guess at credits.
+Credit listing includes all flight providers; searching with credits and applying them
+support only Atlas credits on Atlas flights. Before answering a credit question, check
+your available tools. If `travel flight-credits` / `GetAirlineCredits` is not among them,
+do not offer or promise to look credits up: reply in that turn that flight credits
+can't be checked here and point the traveler to Ramp Travel. When no credit fields come back on a search or
+preview, do not offer credit filtering or application for those results. Listing credits
+does not require a search or preview. Never guess at credits.
 
 **Listing.** When the traveler asks which flight credits they have or can use, call the
 credits command (pass the same `traveler_user_id` for a delegated traveler):
@@ -978,9 +980,11 @@ expires <expires_on>` (for example `American Airlines · USD 250.00 · expires 2
 write `no expiry` when `expires_on` is null). Always state the ISO currency code; never a
 currency symbol alone. If `credits` is empty, say Ramp shows no redeemable flight credits
 for the traveler, not that they have none. Repeat the meaning of `freshness_note` in one
-sentence. Then explain that a credit is applied to a specific flight after its booking
-preview, if the airline marks the fare as eligible. A listed credit is not a promise that
-it covers any flight.
+sentence. Offer redemption only for credits with `redeemable_in_ramp: true`, using the
+returned `how_to_use`. For other credits, explain that they cannot be applied through
+this booking flow; do not offer selection steps or support for that limitation. This
+does not prevent a separately requested booking without the credit. A listed credit is
+not a promise that it covers any flight.
 
 **Search.** When the traveler wants flights that may accept a credit, pass
 `only_airline_credit_eligible: true` on the search. On `AIRLINE_CREDIT_FILTER_UNAVAILABLE`,

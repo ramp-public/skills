@@ -62,6 +62,7 @@
       "title": "Procurement",
       "description": "Create, inspect, and manage procurement requests and purchase orders.",
       "skills": [
+        "ramp-edit-spend-program-workflow",
         "ramp-manage-procurement",
         "ramp-manage-sourcing",
         "ramp-run-sourcing-event",
