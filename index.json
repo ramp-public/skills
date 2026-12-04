@@ -83,6 +83,15 @@
       "path": "skills/ramp-complete-tasks"
     },
     {
+      "name": "ramp-edit-spend-program-workflow",
+      "description": "Inspect how a Ramp spend program routes approvals, including conditions, approvers, and reusable blocks, or draft changes to an existing program workflow. This configures routing; it does not approve individual requests or publish changes.",
+      "area": "Procurement",
+      "supported_surfaces": [
+        "mcp"
+      ],
+      "path": "skills/ramp-edit-spend-program-workflow"
+    },
+    {
       "name": "ramp-get-started",
       "description": "Hand your agent this playbook. It gets you set up on Ramp — or applying, if\nyou're new — plus the menu of everything else you can do. Use as the one-fetch\nentry point for Ramp across Claude Desktop, ChatGPT, Claude Code, Codex, and\nPerplexity.",
       "area": "Getting Started",
