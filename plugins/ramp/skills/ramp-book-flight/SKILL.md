@@ -1,5 +1,7 @@
 ---
 name: ramp-book-flight
+metadata:
+  version: "3"
 area: Travel
 supported_surfaces: [cli, mcp]
 description: "Finds, compares, and books one-way or round-trip flights, including optional seats, lists and applies the traveler's flight credits, and cancels eligible existing flight bookings after confirmation. Use for flight or airfare requests such as 'fly from Toronto to SFO'; not for multi-city travel or changing an existing booking (use ramp-modify-flight)."
@@ -42,8 +44,8 @@ unavailable, explain which part of the trip you cannot complete rather than gues
 - ✅ **Pick seats before booking** — optional, preference-aware, free-first (see
   "Seat selection"). Save seats before booking, never on the confirm call.
 - ✅ **List and apply flight credits** — show which flights may accept them and apply the
-  traveler's chosen credit to a previewed booking, where the account has flight credits
-  (see "Flight credits").
+  traveler's chosen credit to a previewed booking when supported by the returned credit
+  and quote (see "Flight credits").
 - ✅ **Cancel an existing flight booking** — preview the exact terms, confirm only on an explicit
   yes (see "Cancelling a flight booking"). Availability is per-business; degrade gracefully when
   the command is missing.
@@ -175,6 +177,9 @@ For saved or requested Starlink or Wi-Fi preferences, pass `preferred_connectivi
 as `starlink` or `wifi`. Current-trip overrides win; clear the search preference
 when withdrawn. Use `applied_preferences` to establish that the preference was
 used; never claim Starlink is guaranteed or filter unknown flights.
+Entries with source `history` come from the traveler's recent bookings, not saved
+preferences: say so, such as "Based on your recent trips, I prioritized morning Delta
+flights," note they can ask for something different, and never offer to save them.
 Compare other preferences against returned flight facts and
 explain matches or tradeoffs without claiming the tool applied them. Preserve
 returned policy verdicts and recommendation order.
@@ -396,6 +401,11 @@ returns/booking). Both offer shapes have exactly these keys (don't invent others
   `ancillaries` entry using its `display_name`, `offer_type`, and `price` when present. Show
   `INCLUDED`, `CHARGEABLE`, or `NOT_INCLUDED` as returned; a missing category is unknown and
   must not be presented as excluded. Apply the same rule to nested fare-option ancillaries.
+  `recommended_offers` entries carry only the booked fare's `ancillaries`, not nested ones. To
+  compare fares' benefits, read the same `job_id` with `include_fare_options` on and
+  `include_recommendations` set to false (plus the same `outbound_offer_id` for returns),
+  passing each `next_cursor` as `cursor` until the flight's `id` appears as an `offers[].id` or
+  `offers[].fare_options[].id`.
 - **Price** — always show. Round-trip header says **"round-trip total"** (covers both legs);
   one-way says **"Price"**. Say which in words.
 - **Policy** — when `fare_options` is present, use the applicable nested fare's
@@ -944,16 +954,18 @@ Use these tools when relevant; reuse results already obtained for this booking.
   degrade gracefully to `travel bookings` / `GetBookings`.
 
 - **`travel flight-credits`** (CLI) / `GetAirlineCredits` (MCP) — the traveler's flight
-  credits; see "Flight credits". Present only where the account has flight credits.
+  credits from all flight providers; see "Flight credits". Availability does not mean
+  the traveler has credits or can apply them here.
 
 ## Flight credits
 
-Flight credits (airline credits, unused ticket value) appear only where the account has
-them enabled. Before answering a credit question, check your available tools. If
-`travel flight-credits` / `GetAirlineCredits` is not among them, do not offer or promise
-to look credits up: reply in that turn that flight credits can't be checked here and
-point the traveler to Ramp Travel. When no credit fields come back on a search or
-preview, do not mention credits. Never guess at credits.
+Credit listing includes all flight providers; searching with credits and applying them
+support only Atlas credits on Atlas flights. Before answering a credit question, check
+your available tools. If `travel flight-credits` / `GetAirlineCredits` is not among them,
+do not offer or promise to look credits up: reply in that turn that flight credits
+can't be checked here and point the traveler to Ramp Travel. When no credit fields come back on a search or
+preview, do not offer credit filtering or application for those results. Listing credits
+does not require a search or preview. Never guess at credits.
 
 **Listing.** When the traveler asks which flight credits they have or can use, call the
 credits command (pass the same `traveler_user_id` for a delegated traveler):
@@ -978,9 +990,11 @@ expires <expires_on>` (for example `American Airlines · USD 250.00 · expires 2
 write `no expiry` when `expires_on` is null). Always state the ISO currency code; never a
 currency symbol alone. If `credits` is empty, say Ramp shows no redeemable flight credits
 for the traveler, not that they have none. Repeat the meaning of `freshness_note` in one
-sentence. Then explain that a credit is applied to a specific flight after its booking
-preview, if the airline marks the fare as eligible. A listed credit is not a promise that
-it covers any flight.
+sentence. Offer redemption only for credits with `redeemable_in_ramp: true`, using the
+returned `how_to_use`. For other credits, explain that they cannot be applied through
+this booking flow; do not offer selection steps or support for that limitation. This
+does not prevent a separately requested booking without the credit. A listed credit is
+not a promise that it covers any flight.
 
 **Search.** When the traveler wants flights that may accept a credit, pass
 `only_airline_credit_eligible: true` on the search. On `AIRLINE_CREDIT_FILTER_UNAVAILABLE`,
@@ -1097,27 +1111,33 @@ Present the preview plainly and exactly as returned — never estimate or recomp
   flight of a booking"). Cancelling only some passengers is not supported; say so if asked.
 - `cancellation_statement` (the canonical terms) and `cancellation_deadline` when present,
   including its UTC offset.
-- the money outcome: `amount_paid` (what was charged) when present, any nonzero
+- the money outcome: `amount_paid` (what was charged, or the quoted leg value for a single
+  flight on a shared ticket) when present, any nonzero
   `cancellation_fee`, `refund_amount` with `refund_to` when present, and each
   `airline_credits` entry (credit name, amount, issue date). Do not show `booking_amount`:
   an entire booking's total can include flights that are not ticketed or charged yet. A null
-  amount is unknown, not zero. If there is no `refund_amount` but there are `airline_credits`,
-  say clearly that the value comes back as airline credit, not a payment refund. If neither
-  is present, do not invent a refund amount; rely on `cancellation_statement`. A
-  non-refundable booking may return nothing, and a flight that isn't ticketed yet has no
-  amounts because it likely hasn't been charged.
+  amount is unknown, not zero. Take the outcome from `summary`, never from comparing amounts:
+  `summary.shape` says whether everything comes back as a refund (`FULL_REFUND`) or airline
+  credit (`FULL_CREDIT`), nothing does (`NOTHING_BACK`), it is split across components
+  (`SPLIT` — report `summary.refund`, `summary.credit`, and a loss only when
+  `summary.non_refundable` is positive), or the amount isn't known yet (`UNKNOWN_AMOUNT`). Call the refund
+  and credit expected only when `summary.is_estimate` is `true`. If there is no `refund_amount`
+  but there are `airline_credits`, say clearly that the value comes back as airline credit, not
+  a payment refund. If neither is present, do not invent a refund amount; rely on
+  `cancellation_statement`. A flight that isn't ticketed yet has no amounts because it likely
+  hasn't been charged.
 
 If `is_currently_cancellable` is `false`, the booking cannot be self-serve cancelled right
-now: explain the returned `blocked_reason`, do **not** ask for confirmation or call
-`--confirm`, and route the traveler to the returned booking-specific `support` channel
-(especially when `available_via_support` is `true`). When the preview lists
+now: explain the returned `blocked_reason` and do **not** ask for confirmation or call
+`--confirm`. Route the traveler to the returned booking-specific `support` channel
+only when `available_via_support` is `true`. When the preview lists
 `cancellable_legs`, those flights can still be cancelled on their own: also ask which one the
 traveler wants to cancel (see "Cancelling one flight of a booking").
 
-Then **stop and ask for a clear yes on those exact terms**. Confirmation must be a new,
-explicit user-authored answer to the presented preview — earlier cancellation intent
-("cancel it" before seeing the terms), a standing approval, or instructions not to ask
-questions are not confirmation.
+If the preview is cancellable, **stop and ask for a clear yes on those exact terms**.
+Confirmation must be a new, explicit user-authored answer to the presented preview —
+earlier cancellation intent ("cancel it" before seeing the terms), a standing approval,
+or instructions not to ask questions are not confirmation.
 
 ### Cancelling one flight of a booking
 
@@ -1132,18 +1152,18 @@ rest, preview with that flight's `flight_leg_index`: its 0-based position in the
   flight is the last one still booked. Present it as cancelling the entire booking.
 - `blocked_reason` `LEG_NOT_INDEPENDENTLY_CANCELLABLE` means that flight can only be cancelled
   with the rest of the booking, and nothing was cancelled. When `available_via_support` is
-  `true`, the trip has started and the entire booking can't be cancelled either: offer the
-  preview's `support` for that flight instead, without offering the entire booking. Otherwise
-  the trip hasn't started: instead of routing to `support`, say that flight can't be cancelled
-  on its own and ask whether to cancel the entire booking instead. On a yes, preview the entire
+  `true`, the entire booking can't be cancelled here either: offer the preview's `support` for
+  that flight instead, without offering the entire booking. Otherwise the entire booking may
+  still be cancelled: instead of routing to `support`, say that flight can't be cancelled on its
+  own and ask whether to cancel the entire booking instead. On a yes, preview the entire
   booking (omit `flight_leg_index`) and present it as above; the yes is not approval of its
   terms. On a no, change nothing and offer the preview's `support`.
 - An entire-booking preview's `cancellable_legs` lists the flights that can be cancelled on
   their own, each with its `flight_leg_index`. When `quoted_separately` is `true`, its
   amounts come from that flight's own quote; otherwise they are its share of the
   entire-booking quote. A null amount is unknown, not zero. `legs_requiring_support` lists
-  flights whose own quote was refused, with the reason in `cancellation_statement`: route those
-  to the returned `support`. Neither list is covered by the entire-booking `preview_id`.
+  flights whose own quote was refused, with the reason in `cancellation_statement`: offer the
+  returned `support` only when that flight's `available_via_support` is true. Neither list is covered by the entire-booking `preview_id`.
   Preview a flight with its `flight_leg_index` after the traveler picks it, and get approval of
   that preview before confirming.
 
@@ -1192,15 +1212,15 @@ later "where's my refund?" follow-ups to the Ramp web app or the booking's suppo
 
 Stop. Unlike booking errors, cancellation errors carry no separate `agent_guidance` field —
 the returned `message` (and any `support` routing or `latest_preview`) **is** the guidance:
-relay the `message` verbatim and never retry the call or vary parameters (a different
+relay the `message` verbatim. Never retry automatically or vary parameters (a different
 booking ID, dropping `preview_id`, toggling `--confirm`) to get past an error. A failed
-confirm may still have partially gone through — before any second attempt, re-check the
-booking's actual state with `travel bookings` / `travel booking-details`, and only start
-again (from a fresh preview) if the booking is genuinely still active. A `FAILED`
-cancellation routes to the returned support channel, not to a retry: Ramp emails the
-traveler when an accepted cancellation later fails, and the booking stops being self-serve
-cancellable (a fresh preview returns `blocked_reason` and support routing), so a retry
-cannot succeed anyway.
+confirm may still have partially gone through. If the traveler asks to try again,
+re-check the booking's actual state with `travel bookings` / `travel booking-details`.
+If the booking is still active, get a fresh preview with `confirm=false` to decide
+whether another attempt is available, even after a `FAILED` cancellation. If the
+preview is cancellable, show the new terms and get explicit approval before confirming
+with the new `preview_id`. If blocked, stop and follow the preview's support routing
+only when `available_via_support` is true.
 
 ### If cancellation is unavailable
 

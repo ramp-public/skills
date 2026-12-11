@@ -195,9 +195,8 @@ on their own.
 The `preview` **qualifies** only when all of these hold:
 
 - `is_currently_cancellable` is `true`;
-- `refund_to` is `ORIGINAL_FORM_OF_PAYMENT`, `refund_amount` is present and equals
-  `booking_amount` in the same currency, and `cancellation_fee` is absent and `airline_credits`
-  is empty; and
+- its outcome is a full refund: `summary.shape` is `FULL_REFUND` (take it from `summary`; never
+  work it out by comparing amounts); and
 - `itinerary` has one slice (one-way), or two slices where the second departs from the first's
   final arrival airport and arrives at the first's departure airport (round trip).
 
@@ -230,18 +229,23 @@ When the traveler wants to replace only one flight of a booking with several:
 - A preview with `flight_leg_index` set covers that flight alone; the rest of the booking stays
   booked. Its `itinerary` is that one flight, so the new flight is a one-way for that flight only
   (Step 5 drops `return_date`). Never search for or cancel the other flights. In Step 7, add one
-  line that the booking's other flights stay booked.
+  line that the booking's other flights stay booked. When the Step 2 result's
+  `replaces_whole_booking` is `true`, follow the case below where that flight can be replaced
+  only together with the rest of the booking instead.
 - A preview with `flight_leg_index` null covers the entire booking because that flight is its
   last one still booked. Continue, but search for and describe only that flight.
-- When the preview's `blocked_reason` is `LEG_NOT_INDEPENDENTLY_CANCELLABLE`, nothing changed and
-  that flight can be replaced only together with the rest of the booking. When the preview's
-  `available_via_support` is `true`, the trip has started and the entire booking can't be
-  replaced either: don't offer that, change nothing, and share `support`. Otherwise say that
+- When the preview's `blocked_reason` is `LEG_NOT_INDEPENDENTLY_CANCELLABLE`, or the Step 2
+  result's `replaces_whole_booking` is `true` and the preview has `flight_leg_index` set (even if
+  that preview is cancellable or available via support), nothing changed and that flight can be
+  replaced only together with the rest of the booking. This takes precedence over the qualify
+  check above. When `replaces_whole_booking` isn't `true` and the preview's
+  `available_via_support` is `true`, the entire booking can't be cancelled here either: don't
+  offer replacing it, change nothing, and share `support`. Otherwise say that
   flight can't be replaced on its own and ask whether to replace the entire booking instead: a
   new booking for all its flights, keeping the ones they didn't ask to change, and cancelling the
   current booking. This asks what to replace, not for consent. If they want that, restart at
-  Step 3 without `flight_leg_index`. If they don't, change nothing and share the preview's
-  `support`; don't send the fallback.
+  Step 3 without `flight_leg_index`. If they don't, change nothing and share `support` from the
+  preview or the Step 2 result; don't send the fallback.
 - For one flight, the fallback link only cancels that flight: say the new flight is then booked in
   the Ramp web app.
 
@@ -396,8 +400,7 @@ message, built from the latest previews and the selected offers, with these four
    reconstruct it from structured fields, reword, shorten, reformat, or insert links into it.
    Add any booking reference separately before the block, using readable airline and route
    text and the returned HTTPS `booking_url` when present, never an app-only link.
-3. **The outcome in plain words:** a full refund to the original form of payment, with the caveat
-   the preview states.
+3. **The outcome in plain words:** a full refund to the original form of payment.
 4. **The order of changes:** on confirmation you'll book the new flight first and cancel the
    current one once the new one is confirmed, which is final. When the booking preview's
    `approval_display_status` is `Approval required before booking`, say the current flight is
@@ -533,7 +536,11 @@ error's message), pass the `booking_request_id` to `travel booking-details` /
 that leaves the current flight active means the traveler holds **both flights** until it is
 cancelled — say so:
 
-- **An error with `latest_preview`** (the terms changed, or the flight is no longer
+- **An error with `retry_after_replacement` true, or whose message says the flight can be
+  cancelled only once the new flight is confirmed:** nothing was cancelled or scheduled. Relay
+  the message, give the new flight's status, and don't confirm again until the new flight is
+  confirmed.
+- **Any other error with `latest_preview`** (the terms changed, or the flight is no longer
   cancellable): nothing was cancelled. The CLI prints only the message (for example
   "Cancellation terms changed since the preview"); run the Step 3 preview again and use it as
   `latest_preview`. If `latest_preview` qualifies, present its
