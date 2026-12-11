@@ -275,7 +275,8 @@ authoritative summary of what this traveler may book.
 ## Present the hotel comparison
 
 When `applied_preferences_summary` is present, lead with it once as a short sentence so the
-traveler knows how preferences shaped the ranking. Then render the recommended hotels as
+traveler knows how preferences shaped the ranking. A usual chain from recent stays comes
+from booking history, not saved preferences; never offer to save it. Then render the recommended hotels as
 **one Markdown comparison table** — never as a bullet list, numbered list, prose, or a plain
 sentence list. `recommended.best_match` first, then each `alternates` entry in returned
 order. Search follows the Ramp web flow and returns zero or one selected/best room-rate for
@@ -684,7 +685,7 @@ Present the preview plainly and exactly as returned — never estimate or recomp
   when present, plus whether the stay was prepaid (`is_pre_paid`). If no refund amount is
   returned, do not invent one — a non-refundable rate may return nothing back.
 - the `policy_timeline` steps (deadline, refund, fee per step, with the `active` step called
-  out) when the traveler wants the full policy, and always the returned `policy_disclaimer`.
+  out) when the traveler wants the full policy.
 
 If `is_currently_cancellable` is `false`, the booking cannot be self-serve cancelled right
 now: explain the returned `blocked_reason`, do **not** ask for confirmation or call
