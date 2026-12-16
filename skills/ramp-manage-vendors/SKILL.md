@@ -197,6 +197,7 @@ Needs attention
 
 ## When NOT to Use
 
+- Inspecting contracts, tracking upcoming renewals, benchmarking contract pricing, or editing contract terms, owners, renewal status, or reminders - use `ramp-manage-contracts`.
 - Uploading receipts to card transactions, or editing transaction memo/category/fund metadata - use ramp-complete-expenses.
 - Submitting a receipt-backed out-of-pocket reimbursement - use ramp-submit-reimbursement.
 - Approving bills, transactions, requests, or reimbursements - use ramp-approval-dashboard.

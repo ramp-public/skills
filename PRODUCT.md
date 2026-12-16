@@ -27,7 +27,7 @@ Before working with a connected workplace service or executing a Ramp workflow, 
 | Travel | Flight and hotel search/booking under company policy, including travel approvals | trip, booking, booking request, policy | `ramp-book-flight`, `ramp-modify-flight`, `ramp-rebook-flight`, `ramp-book-hotel`, `ramp-rebook-hotel`, `ramp-approval-dashboard` |
 | Banking & Treasury | Ramp checking accounts, investment/managed-portfolio balances, transfers | treasury account (checking / investment / managed portfolio), wallet transfer | *(flagship skill coming — see area folder)* |
 | Accounting | Coding hygiene, missing items, ERP sync readiness | tracking category, sync run, missing items | `ramp-complete-expenses` *(close-books coming)* |
-| Vendor Management | Vendors (payees), agreements/contracts, vendor documents | vendor, agreement/contract, vendor document | `ramp-manage-vendors` |
+| Vendor Management | Vendors (payees), agreements/contracts, renewals, price benchmarks, vendor documents | vendor, agreement/contract, vendor document | `ramp-manage-vendors`, `ramp-manage-contracts` |
 | Reimbursements | Out-of-pocket expense reimbursement | reimbursement, receipt | `ramp-submit-reimbursement` |
 | Developers | Publishing a plugin for your product to the Ramp plugin marketplace and tracking its review | plugin, plugin version, plugin sandbox | `ramp-submit-plugin` |
 | Agentic commerce | Agent Card Checkout (browser checkout), Stripe MPP, x402 wallets, programmable USDC payments | agent card fund, payment credential, x402 wallet, x402 payment | Agent Card Checkout (`ramp-agentic-purchase`), `ramp-mpp-purchase`, `ramp-setup-x402-wallet`, `ramp-make-x402-payment` |
@@ -58,8 +58,10 @@ Before working with a connected workplace service or executing a Ramp workflow, 
 | Change an existing hotel stay (new dates, hotel, or room) | `ramp-rebook-hotel` |
 | Submit or track a purchase request | `ramp-submit-procurement-request`, `ramp-manage-procurement` |
 | Issue a purchase order for already-decided spend | `ramp-manage-procurement` |
+| Inspect spend program approval routing or draft a change | `ramp-edit-spend-program-workflow` (MCP) |
 | Submit an out-of-pocket expense | `ramp-submit-reimbursement` |
 | Upload vendor documents (W-9s, contracts, COIs) | `ramp-manage-vendors` |
+| Review upcoming contract renewals, inspect or edit contract terms, owners, status, or reminders, attach contract files, or benchmark contract pricing | `ramp-manage-contracts` |
 | Make an Agent Card Checkout purchase in a browser | Agent Card Checkout (`ramp-agentic-purchase`) |
 | Make a Stripe MPP purchase from a merchant challenge | `ramp-mpp-purchase` |
 | Set up or fund a Ramp x402 wallet | `ramp-setup-x402-wallet` |
