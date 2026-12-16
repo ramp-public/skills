@@ -130,8 +130,19 @@ URL, how the server authenticates (`none`, `bearer`, or `oauth`), and its OAuth
 redirect URIs. Ask the user for anything you cannot find, including links to
 their website, support page, privacy policy, and terms.
 
-Add instructions a Ramp reviewer can follow to test the plugin, and a few
-example prompts with the result each should produce.
+Add instructions a Ramp reviewer can follow to test the plugin
+(`reviewer_instructions`), and a few example prompts with the result each should
+produce (`test_cases`). These and the demo video are for Ramp reviewers and are
+not shown in the listing. The demo video link itself can be opened by anyone who
+has it.
+
+Optional fields:
+
+- `category` and `icon_url` for the listing. Ask the user; do not make them up.
+- `skills`: skills that ship with the plugin, when the user's project has them.
+  Each item is the full text of one `SKILL.md` file. Its frontmatter needs a
+  `description` and a `name` that starts with `plugin-<slug>-`, for example
+  `plugin-acme-expenses-file-expense`. Names must be unique within the plugin.
 
 Before you create or change a draft, show the user the fields you will save and
 get their confirmation. If they say no, ask why and do not save.
@@ -247,11 +258,9 @@ ramp plugins draft --agent --json '{
 
 Before submitting, check that the draft has a demo video link, an MCP server
 URL, an authentication type, a description, and reviewer instructions. Ramp
-refuses a submission without a demo video. It accepts a draft that is missing
-the others, but a reviewer cannot approve one.
-
-If submit fails with `MARKETPLACE_DEMO_VIDEO_REQUIRED`, the draft has no demo
-video. Go back to step 4.
+refuses a submission that is missing any of them, and the error names the
+missing fields. Save them as in step 3, or go back to step 4 for the demo
+video, then submit again.
 
 Show the user the saved draft. After they confirm, submit it.
 

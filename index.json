@@ -83,6 +83,15 @@
       "path": "skills/ramp-complete-tasks"
     },
     {
+      "name": "ramp-edit-spend-program-workflow",
+      "description": "Inspect how a Ramp spend program routes approvals, including conditions, approvers, and reusable blocks, or draft changes to an existing program workflow. This configures routing; it does not approve individual requests or publish changes.",
+      "area": "Procurement",
+      "supported_surfaces": [
+        "mcp"
+      ],
+      "path": "skills/ramp-edit-spend-program-workflow"
+    },
+    {
       "name": "ramp-get-started",
       "description": "Hand your agent this playbook. It gets you set up on Ramp — or applying, if\nyou're new — plus the menu of everything else you can do. Use as the one-fetch\nentry point for Ramp across Claude Desktop, ChatGPT, Claude Code, Codex, and\nPerplexity.",
       "area": "Getting Started",
@@ -121,6 +130,16 @@
         "mcp"
       ],
       "path": "skills/ramp-manage-bills"
+    },
+    {
+      "name": "ramp-manage-contracts",
+      "description": "Search, inspect, benchmark, and manage Ramp vendor contracts and upcoming\nrenewals — list and filter agreements, read contract terms and attached\ndocument text, compare contract or vendor pricing against market benchmarks,\nedit contract terms, update contract owners, renewal status, or renewal\nreminders, attach contract files, create tracked agreements from uploaded\ndocuments, and start renewal brief generation. Use when: 'what contracts are\nup for renewal', 'check our Figma contract terms', 'benchmark our contract\npricing', 'update contract end date or auto-renewal', 'change contract\nowners', 'mark a contract cancelled or renewed', 'snooze renewal reminders',\n'attach an addendum to a contract', or 'generate a renewal brief'. Do NOT\nuse to upload general vendor documents like W-9s or COIs (use\nramp-manage-vendors) or to submit a new purchase or renewal spend request\n(use ramp-submit-procurement-request).",
+      "area": "Vendor Management",
+      "supported_surfaces": [
+        "cli",
+        "mcp"
+      ],
+      "path": "skills/ramp-manage-contracts"
     },
     {
       "name": "ramp-manage-procurement",
