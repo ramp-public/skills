@@ -5,18 +5,18 @@ supported_surfaces: [cli, mcp]
 compatibility: Requires authenticated Ramp CLI or Ramp MCP access and permissions to view or edit contracts and vendors.
 description: |-
   Search, inspect, benchmark, and manage Ramp vendor contracts and upcoming
-  renewals — list and filter agreements, read contract terms and attached
-  document text, compare contract or vendor pricing against market benchmarks,
-  edit contract terms, update contract owners, renewal status, or renewal
-  reminders, attach contract files, create tracked agreements from uploaded
-  documents, and start renewal brief generation. Use when: 'what contracts are
-  up for renewal', 'check our Figma contract terms', 'benchmark our contract
-  pricing', 'update contract end date or auto-renewal', 'change contract
-  owners', 'mark a contract cancelled or renewed', 'snooze renewal reminders',
-  'attach an addendum to a contract', or 'generate a renewal brief'. Do NOT
-  use to upload general vendor documents like W-9s or COIs (use
-  ramp-manage-vendors) or to submit a new purchase or renewal spend request
-  (use ramp-submit-procurement-request).
+  renewals — list and filter agreements, read terms and attached document text,
+  compare pricing against market benchmarks, edit contract terms, link or unlink
+  contract renewals, update owners, renewal status, or reminders, attach files,
+  create tracked agreements from uploaded documents, and start renewal brief
+  generation. Use when: 'what contracts are up for renewal', 'check our Figma
+  contract terms', 'benchmark our contract pricing', 'update contract end date
+  or auto-renewal', 'link this contract as a renewal of the prior one', 'unlink
+  a renewal', 'change contract owners', 'mark a contract cancelled or renewed',
+  'snooze renewal reminders', 'attach an addendum to a contract', or 'generate a
+  renewal brief'. Do NOT use to upload general vendor documents like W-9s or
+  COIs (use ramp-manage-vendors) or to submit a new purchase or renewal spend
+  request (use ramp-submit-procurement-request).
 ---
 
 # Manage Contracts
@@ -158,8 +158,27 @@ Editable fields:
 - `auto_renewal` (`true` / `false`)
 - `total_value`, `currency` (ISO 4217 code, e.g. `USD`)
 - `contract_type`: `RENEWABLE`, `ONE_TIME`, or `PERPETUAL`
+- `renews_agreement_id`: UUID of the prior contract this contract renews (same vendor; marks that prior contract as `RENEWED` and links it), or `null` to unlink the prior contract (leaving the prior contract marked `RENEWED`). Omit to leave the link unchanged.
 
-Before calling `contract-update`, read the current contract with `ramp vendors get`, show every field that will change (old vs. new), and warn the user if changing `contract_type` will clear fields that the new type does not use (for example, `PERPETUAL` clears end-date fields). This command does not change the vendor, line items, custom fields, renewal status, reminders, or owners.
+```bash
+# Link or change the prior contract that a newer contract renews
+ramp vendors contract-update \
+  --json '{
+    "rationale": "User confirmed linking the 2026 order form as a renewal of the 2025 contract",
+    "payee_agreement_uuid": "<newer_agreement_uuid>",
+    "renews_agreement_id": "<prior_agreement_uuid>"
+  }' --agent
+
+# Unlink the prior contract (leaves the prior contract marked RENEWED)
+ramp vendors contract-update \
+  --json '{
+    "rationale": "User confirmed unlinking the prior contract from this renewal",
+    "payee_agreement_uuid": "<newer_agreement_uuid>",
+    "renews_agreement_id": null
+  }' --agent
+```
+
+Before calling `contract-update`, read the current contract with `ramp vendors get` (which includes `renews_agreement` and `renewing_agreement`), show every field that will change (old vs. new), and warn the user if changing `contract_type` will clear fields that the new type does not use (for example, `PERPETUAL` clears end-date fields) or if linking `renews_agreement_id` will mark the prior contract as `RENEWED`. This command does not change the vendor, line items, custom fields, renewal status of the edited contract itself, reminders, or owners.
 
 ### Mode 5: Update contract owners
 
@@ -189,12 +208,13 @@ ramp vendors contract-status \
     "renewal_status": {"type": "EVALUATING"}
   }' --agent
 
-# Mark as renewed (reason is required)
+# Mark as renewed (reason is required; optionally link the newer contract that renews it)
 ramp vendors contract-status \
   --json '{
-    "rationale": "User confirmed marking contract as renewed",
-    "payee_agreement_uuid": "<payee_agreement_uuid>",
-    "renewal_status": {"type": "RENEWED", "reason": "Signed 12-month renewal order form"}
+    "rationale": "User confirmed marking contract as renewed and linking the new order form",
+    "payee_agreement_uuid": "<prior_agreement_uuid>",
+    "renewal_status": {"type": "RENEWED", "reason": "Signed 12-month renewal order form"},
+    "renewing_agreement_id": "<newer_agreement_uuid>"
   }' --agent
 
 # Mark as cancelled / won't renew (reason is required; confirm mark_vendor_inactive explicitly)
@@ -217,13 +237,14 @@ Supported `renewal_status.type` values:
 | Active (reset renewal) | `NOT_STARTED` | none |
 | Planning | `PLANNING` | none |
 | Evaluating | `EVALUATING` | none |
-| Renewed | `RENEWED` | `reason` (required) |
+| Renewed | `RENEWED` | `reason` (required); optional top-level `renewing_agreement_id` (UUID of the newer contract that renews this one; also updates the link on an already-`RENEWED` contract) |
 | Cancelled (won't renew) | `CANCELLED` | `reason` (required), `mark_vendor_inactive` (optional boolean, default `false`) |
 | Terminated | `TERMINATED` | none |
 
 Rules:
 
 - Ask the user for a clear `reason` before calling `RENEWED` or `CANCELLED`.
+- Pass `renewing_agreement_id` only when `renewal_status.type` is `RENEWED`. To unlink an existing renewal link, call `contract-update` with `"renews_agreement_id": null` on the newer contract (the prior contract stays `RENEWED`).
 - Never set `mark_vendor_inactive: true` unless the user explicitly confirmed deactivating the vendor as well.
 - Status updates are denied for archived contracts, when a renewal request is pending or approved, or when the current status does not allow the transition.
 
@@ -290,7 +311,8 @@ Rules:
 
 - The document must already be attached to the vendor with a contract-type category (`VENDOR_CONTRACT`, `MSA`, `ORDER_FORM`, `SOW`, `AMENDMENT`, `ADDENDUM_OR_RIDER`, `SLA`, `ENGAGEMENT_LETTER`, `SECURITY_EXHIBIT`, or `CONTRACT_OTHER` — not `NDA`). To upload a new file to a vendor first, use `ramp-manage-vendors`.
 - Only pass `auto_renewal` when the contract explicitly states auto-renewal terms.
-- Confirm the vendor, document, name, and any extracted terms before creating.
+- Optionally pass `renews_agreement_id` (UUID of a prior contract for the same vendor) to mark that prior contract as `RENEWED` and link it to the newly created contract in the same step.
+- Confirm the vendor, document, name, any extracted terms, and any `renews_agreement_id` before creating.
 - The acting user becomes the contract owner, and Ramp extracts full terms from the document in the background. Repeated calls for the same document return its existing agreement.
 
 ### Mode 10: Generate a renewal brief
@@ -366,5 +388,6 @@ Keep raw UUIDs out of prose unless the user asks for them or needs them to confi
 | `full_text` is `null` in `ramp vendors documents` | Either `include_full_text` was omitted, or the file is a request/form attachment (which does not return OCR text). |
 | `contract-owners` removed an existing owner | `contract_owner_ids` replaces the full list. Always read current owners first and include every owner to keep. |
 | `contract-status` rejected `RENEWED` or `CANCELLED` | Both statuses require a `reason` inside `renewal_status`. Transitions are also blocked for archived contracts or when a renewal request is pending or approved. |
+| Renewal link rejected on `contract-update`, `contract-status`, or `contract-create` | Both contracts must belong to the same vendor, cannot be archived, cannot form a cycle, and the newer contract can renew only one prior contract. Check `renews_agreement` / `renewing_agreement` via `ramp vendors get` first. |
 | `contract-upload-link` URL opened in a browser fails | Upload links are single-use API POST endpoints. Upload from the agent's shell/HTTP client and never send the URL to the user. |
 | `agreement-benchmarks` returns no benchmark for a line | Check the per-line reason: explicit non-USD prices and products with fewer than 3 comparable companies have no benchmark. |
