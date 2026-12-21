@@ -53,8 +53,8 @@ unavailable, explain which part of the trip you cannot complete rather than gues
   flight) — use the `ramp-modify-flight` skill, or `ramp-rebook-flight` for a flight Ramp can
   only cancel and rebook for a full refund.
 - ❌ Refund-status follow-ups after a cancellation, seat changes on an already-booked flight,
-  hotels, cars, and multi-city are outside this flow — point the traveler to the Ramp web app
-  or the booking's support channel instead.
+  hotels, and multi-city are outside this flow — point the traveler to the Ramp web app
+  or the booking's support channel instead. For a rental car, use `ramp-book-car`.
 
 ## Check booking availability first
 

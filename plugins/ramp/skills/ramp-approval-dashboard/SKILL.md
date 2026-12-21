@@ -80,6 +80,10 @@ Travel requests (1 item):
 For request rows, preserve the exact `unified_request_id` returned by
 `ramp requests pending`; use it for both detail lookup and approval.
 
+For travel rows, show each request separately with its `total_amount`, and when
+`soft_approval_notice` is present, show it verbatim under that request: it carries the
+automatic-approval deadline and what happens if the request is rejected.
+
 ### Step 3: Review and act
 
 For each item the user wants to act on, get details first:
@@ -99,11 +103,10 @@ ramp reimbursements list --reimbursement_uuids '["{uuid}"]' --include_policy_ass
 
 # Request details
 ramp requests get {unified_request_id} --agent --rationale "Review request details"
-
-# Travel request details are returned by the pending call. Re-run it immediately
-# before acting if the displayed result may be stale.
-ramp travel request-pending --page_size 50 --output json --rationale "Refresh travel requests before acting"
 ```
+
+To review, approve, or reject a travel request, load `ramp-travel-request-approvals`
+and follow it instead of the steps below.
 
 ### Step 4: Execute approvals
 
@@ -128,36 +131,7 @@ ramp reimbursements approve {reimbursement_uuid} --action reject \
 
 # Approve a request
 ramp requests approve {unified_request_id} --action APPROVE --rationale "Act on the request approval"
-
-# Approve a travel request
-ramp travel request-approve {booking_request_id} --action approve \
-  --rationale "Approve the exact travel request the user selected"
-
-# Reject a travel request (reason required)
-ramp travel request-approve {booking_request_id} --action reject \
-  --rejection_reason "Trip is outside the approved travel policy" \
-  --rationale "Reject the exact travel request the user selected"
 ```
-
-For MCP, call `TravelRequestAction` with `booking_request_id`, `action`,
-`rejection_reason` when rejecting, and `rationale`.
-
-## Travel Approval Safety
-
-- Present each travel request separately with its exact `request_id`, booking details,
-  `total_amount`, requester, traveler when different, policy violations, and
-  `soft_approval_notice` when present. Show the soft-approval notice verbatim.
-- A user instruction such as "approve it" or "reject it" is sufficient only when it
-  unambiguously refers to the exact travel request shown in the immediately preceding
-  assistant response. If several requests were shown, ask which request they mean.
-- After acting, the completed request remains the referent of "it." Never reinterpret a
-  repeated command as approval or rejection of the next pending request. Ask the user to
-  identify another request explicitly.
-- The user's explicit approval or rejection after reviewing the request is confirmation;
-  do not ask for a redundant second confirmation. If the user has not reviewed the request,
-  show its details and wait for confirmation before writing.
-- Execute exactly one `TravelRequestAction` per specifically selected request. Report the
-  returned result and never claim success when `success` is false.
 
 ### Step 5: Add comments (optional)
 
