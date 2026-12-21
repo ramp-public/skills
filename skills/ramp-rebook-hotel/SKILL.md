@@ -77,8 +77,9 @@ pass them in one `--json '{…}'` object, which the CLI merges with the other fl
   can be changed: Step 2 checks.
 - ❌ A brand-new stay with nothing to replace, or only cancelling a hotel — use
   `ramp-book-hotel`.
-- ❌ Flight changes — use `ramp-modify-flight`. Car rentals, adding rooms, and refund-status
-  follow-ups — point the traveler to the Ramp web app or the booking's support channel.
+- ❌ Flight changes — use `ramp-modify-flight`. Booking or cancelling a rental car — use
+  `ramp-book-car`. Car rental changes, adding rooms, and refund-status follow-ups — point the
+  traveler to the Ramp web app or the booking's support channel.
 
 ## Rules for every command
 

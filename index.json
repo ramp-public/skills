@@ -33,6 +33,16 @@
       "path": "skills/ramp-approval-dashboard"
     },
     {
+      "name": "ramp-book-car",
+      "description": "Finds, compares, and books rental cars through Ramp Travel, including airport pickups and one-way rentals, and cancels an existing car rental after confirmation. Use for rental car or car hire requests ('get me a car at AUS Tuesday to Friday', 'cancel my Hertz rental'); not for changing an existing rental, rideshares, or chauffeured rides.",
+      "area": "Travel",
+      "supported_surfaces": [
+        "cli",
+        "mcp"
+      ],
+      "path": "skills/ramp-book-car"
+    },
+    {
       "name": "ramp-book-flight",
       "description": "Finds, compares, and books one-way or round-trip flights, including optional seats, lists and applies the traveler's flight credits, and cancels eligible existing flight bookings after confirmation. Use for flight or airfare requests such as 'fly from Toronto to SFO'; not for multi-city travel or changing an existing booking (use ramp-modify-flight).",
       "area": "Travel",
@@ -331,6 +341,26 @@
       ],
       "path": "skills/ramp-switch-to-ramp",
       "title": "Switch to Ramp"
+    },
+    {
+      "name": "ramp-travel-request-approvals",
+      "description": "Review, approve, or reject travel booking requests awaiting your approval,\nor withdraw your own travel booking request that is still awaiting approval\nwith no reservation. Use when: 'travel requests waiting on me',\n'approve this flight request', 'reject the hotel request',\n'withdraw my travel request', 'cancel my booking request'.\nAlready-approved requests are not withdrawable, and withdrawing a request\nnever cancels a reservation. For one queue across transactions, bills,\nreimbursements, and travel, use ramp-approval-dashboard.",
+      "area": "Travel",
+      "supported_surfaces": [
+        "cli",
+        "mcp"
+      ],
+      "path": "skills/ramp-travel-request-approvals"
+    },
+    {
+      "name": "ramp-upcoming-travel",
+      "description": "Review or find the user's own trips, flights, hotel stays, and car rentals, including saved trips without a Ramp booking, booking request status, confirmation numbers, and day-of-travel flight gates, terminals, delays, connections, and baggage carousels. Use when:\n'review my upcoming travel', 'I created a trip and can't find it',\n'is my hotel confirmed', 'what gate is my connection', 'is my flight on time'.\nDo NOT use for: booking or cancelling travel (use ramp-book-flight, ramp-book-hotel, or ramp-book-car), changing or replacing a booking (use ramp-modify-flight, ramp-rebook-flight, or ramp-rebook-hotel), approving or withdrawing travel requests (use ramp-travel-request-approvals), or company-wide travel reports (use ramp-reporting).",
+      "area": "Travel",
+      "supported_surfaces": [
+        "cli",
+        "mcp"
+      ],
+      "path": "skills/ramp-upcoming-travel"
     }
   ]
 }

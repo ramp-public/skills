@@ -80,11 +80,14 @@
       "title": "Travel",
       "description": "Search and book business travel.",
       "skills": [
+        "ramp-book-car",
         "ramp-book-flight",
         "ramp-book-hotel",
         "ramp-modify-flight",
         "ramp-rebook-flight",
-        "ramp-rebook-hotel"
+        "ramp-rebook-hotel",
+        "ramp-travel-request-approvals",
+        "ramp-upcoming-travel"
       ]
     },
     {
