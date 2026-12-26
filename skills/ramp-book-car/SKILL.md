@@ -284,8 +284,7 @@ in returned order (bookable offers first, blocked offers last):
   `blocked_reasons` verbatim, and surface `blocked_options.message` once.
 
 After the table, say how many offers are shown (out of `total_count` only when `in_policy_only`
-is false), at most one policy caveat, and ask the traveler to pick a number. Results returned
-with `search_complete: false` are partial. Use `pay_type_counts` and `company_counts`, never one
+is false), at most one policy caveat, and ask the traveler to pick a number. Use `pay_type_counts` and `company_counts`, never one
 page, to answer how many offers a payment timing or company has. When the result has
 `web_search_url`, end with exactly `[See all results](<web_search_url>)`.
 
@@ -342,19 +341,24 @@ Present `review_details` as a Markdown table:
 
 - Fill it from the latest preview's `review_details`, with display values exactly as returned.
   Omit null values; never say a field is null.
-- Repeat `security_deposit_note` and every `checkout_disclaimers` entry; they tell the traveler
-  what to bring to the counter.
+- Repeat `security_deposit_note` and every `checkout_disclaimers` entry; they cover
+  payment and what the counter requires.
 - **Policy:** in or out of policy, every `policy_violations` entry, and any `warnings`.
 - **Approval:** `approval_display_status` verbatim; don't infer approval wording from
   `requires_approval` or `approval_steps`.
 - **Loyalty:** a matching saved program from `loyalty_programs` with only the last four
   characters of its `loyalty_number`.
+- **Payment:** when the rental is direct-billed or covered by the host company, show only
+  `payment_display`, without the amounts at booking and pickup.
 - **Arrival flight:** when `arrival_flight_display` is set, show it under the pickup.
 
 ### Funding
 
 - When `direct_billing_applied` is true, the rental is billed to the company's direct billing
   account: show "Billed to the company's direct billing account" and send no fund.
+- When the preview's `message` says no existing fund or fund selection is needed, send no fund and
+  tell the traveler how `message` says the rental is paid. If `message` says not to mention travel
+  cards or funds, leave out "Spend from" and don't mention them.
 - Otherwise the booking needs an eligible existing fund. If no fund was selected, the preview
   uses `recommended_fund_uuid`; label that fund `(recommended)`. A fund the traveler picked never
   gets the label; the preview echoes it as `selected_fund_uuid`. When the traveler wants to
@@ -435,7 +439,8 @@ MCP:
 Call `SubmitCarRentalBooking` with the above.
 
 - `spend_allocation_id`: the fund from the latest preview (the recommended UUID when the preview
-  auto-selected it). Omit it only when `direct_billing_applied` is true.
+  auto-selected it). Omit it only when `direct_billing_applied` is true or the preview says no
+  existing fund or fund selection is needed.
 - `oop_reason`: required when the latest preview's `in_policy` is false; pass the traveler's
   words. If the policy violations changed after a re-preview, check the reason still applies.
 - `traveler_user_id`, `trip_id`, `car_arrival_flight`: the same values the latest preview used.
