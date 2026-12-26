@@ -24,7 +24,7 @@ Before working with a connected workplace service or executing a Ramp workflow, 
 | Cards & Spend | Corporate cards, transactions, attention-feed tasks, funds (spend allocations), receipts, memos, coding | task, card, transaction, fund, receipt, tracking category, merchant | `ramp-complete-tasks`, `ramp-complete-expenses`, `ramp-spend-analysis`, `ramp-spend-audit`, `ramp-card-management`, `ramp-approval-dashboard`, `ramp-switch-to-ramp` (move spend limits from another provider) |
 | Bill Pay | Vendor bills/invoices, payment status, approvals, recurring bills | bill, draft bill, recurring bill, payment, vendor (payee) | `ramp-manage-bills`, `ramp-payment-lookup`, `ramp-approval-dashboard` |
 | Procurement | Purchase requests, purchase orders, request approvals, sourcing events (RFP/RFI/RFQ) | unified request, purchase order, sourcing event, RFX | `ramp-submit-procurement-request`, `ramp-manage-procurement`, `ramp-run-sourcing-event`, `ramp-manage-sourcing` |
-| Travel | Flight, hotel, and rental car search/booking under company policy, including travel approvals | trip, booking, booking request, policy | `ramp-book-flight`, `ramp-modify-flight`, `ramp-rebook-flight`, `ramp-book-hotel`, `ramp-rebook-hotel`, `ramp-book-car`, `ramp-travel-request-approvals`, `ramp-upcoming-travel`, `ramp-approval-dashboard` |
+| Travel | Flight, hotel, and rental car search/booking under company policy, including travel approvals | trip, booking, booking request, policy | `ramp-book-flight`, `ramp-flight-credits`, `ramp-modify-flight`, `ramp-rebook-flight`, `ramp-book-hotel`, `ramp-rebook-hotel`, `ramp-book-car`, `ramp-travel-request-approvals`, `ramp-upcoming-travel`, `ramp-approval-dashboard` |
 | Banking & Treasury | Ramp checking accounts, investment/managed-portfolio balances, transfers | treasury account (checking / investment / managed portfolio), wallet transfer | *(flagship skill coming — see area folder)* |
 | Accounting | Coding hygiene, missing items, ERP sync readiness | tracking category, sync run, missing items | `ramp-complete-expenses` *(close-books coming)* |
 | Vendor Management | Vendors (payees), agreements/contracts, renewals, price benchmarks, vendor documents | vendor, agreement/contract, vendor document | `ramp-manage-vendors`, `ramp-manage-contracts` |
@@ -55,6 +55,7 @@ Before working with a connected workplace service or executing a Ramp workflow, 
 | Book or quote travel | `ramp-book-flight`, `ramp-book-hotel` |
 | Review upcoming trips and bookings, find a saved trip, or check day-of-travel flight status | `ramp-upcoming-travel` |
 | Book or cancel a rental car | `ramp-book-car` |
+| Check flight credits, when they expire, or which credit a booking used | `ramp-flight-credits` |
 | Change an existing flight booking | `ramp-modify-flight` |
 | Replace a flight Ramp can only cancel and rebook for a full refund (e.g. just booked the wrong day) | `ramp-rebook-flight` |
 | Change an existing hotel stay (new dates, hotel, or room) | `ramp-rebook-hotel` |

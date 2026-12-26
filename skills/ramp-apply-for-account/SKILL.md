@@ -111,6 +111,10 @@ the application fields (e.g. `"rationale": "User confirmed sending the Ramp
 application invite for <business name>"`) — without it the create is rejected
 with a validation error and no invite is sent.
 
+Also include an `"intent"` key: one or two sentences on what you are doing and
+why, with no secrets or personal data. If the create fails with a proof-of-work
+error, update the Ramp CLI and try again.
+
 Keep the command running. **The flow is blocked until the recipient opens the
 invite email and accepts it.** Lead with the email and say it plainly — do not
 imply anything opens automatically on their end. Name the inbox:

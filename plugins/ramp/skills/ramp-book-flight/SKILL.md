@@ -1,7 +1,7 @@
 ---
 name: ramp-book-flight
 metadata:
-  version: "3"
+  version: "4"
 area: Travel
 supported_surfaces: [cli, mcp]
 description: "Finds, compares, and books one-way or round-trip flights, including optional seats, lists and applies the traveler's flight credits, and cancels eligible existing flight bookings after confirmation. Use for flight or airfare requests such as 'fly from Toronto to SFO'; not for multi-city travel or changing an existing booking (use ramp-modify-flight)."
@@ -192,6 +192,10 @@ For self-booking, distinguish this trip's choices from changes to future default
 - An explicit airline or seat answer can initialize a missing category. Replacements
   and other categories need lasting intent or a save request. Booking choices, seat
   selections, and loyalty memberships can prompt an offer to save a future default.
+  Offer to save a seat named in a search request ("with a window seat", "aisle seat
+  please") as a search rule ("Flights: only show options with an open window seat"),
+  and a stated preference ("I prefer window") or a seat named later as a seat
+  preference ("Flights: window seat").
   Before any save, state the proposed change and get explicit confirmation; approval
   to book is not approval to save preferences.
 - After confirmation, use `travel preferences-update` (CLI) / `UpdateTravelPreferences`
@@ -300,6 +304,15 @@ MCP:
 
 Call `SearchFlights` with the above; include `cabin_class` only if the traveler already gave one.
 
+**When the traveler named a seat position** (window, aisle, or middle) in this conversation,
+or the fresh saved preferences ask to only show options with an open seat in one, pass it as
+`seat_position` (in `--json` on the CLI) on this call and every later search call for that
+leg. When the search checked seats, each recommendation reports `seat_availability`.
+Claim an open seat only from that status, follow the result's seat note, and never promise
+a seat. A saved seat preference without that wording applies only to the preview's
+`seat_position`. Results already returned stay filtered, so after the traveler drops a
+seat rule, search again without `seat_position`.
+
 ### MCP: kick off search first, then gather preferences
 
 1. The initial call above returns immediately with `search_complete: false` and a canonical
@@ -314,8 +327,9 @@ Call `SearchFlights` with the above; include `cabin_class` only if the traveler 
    traveler's messages and the fresh `profile.comments` leave unanswered, checking each
    topic separately: saved “window seats,” “prefer United,” and “morning departures”
    mean no seat, airline, or departure-time question. Do not ask the traveler to
-   confirm, relax, or repeat a saved preference. A seat-position
-   answer is not a search field; keep it for the preview's `seat_position`, and offer
+   confirm, relax, or repeat a saved preference. Pass a seat-position answer as
+   `seat_position` on later `SearchFlights` calls for that leg, as Step 3 describes.
+   Keep it for the preview's `seat_position` too, and offer
    to save it under "Saved travel preferences". Do not ask for cabin, stop, or refundability preferences. Stop after asking and do not call
    `SearchFlights` again this turn.
 3. On the traveler's next turn, process every answer, then call `SearchFlights` again with the

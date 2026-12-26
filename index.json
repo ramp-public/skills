@@ -102,6 +102,16 @@
       "path": "skills/ramp-edit-spend-program-workflow"
     },
     {
+      "name": "ramp-flight-credits",
+      "description": "Checks the flight credits (airline credits, unused ticket value) the user or another traveler already has in Ramp Travel, with amounts, expiry dates, and whether and how each can be used toward a new Ramp Travel flight; applies a credit the traveler picks on a flight booking preview; and says which credit a booked flight used. Use when: 'do I have any flight credits', 'when does my airline credit expire', 'use my flight credit', 'which credit did this booking use'. Not for searching, booking, or cancelling flights (use ramp-book-flight), or for changing an existing booking (use ramp-modify-flight).",
+      "area": "Travel",
+      "supported_surfaces": [
+        "cli",
+        "mcp"
+      ],
+      "path": "skills/ramp-flight-credits"
+    },
+    {
       "name": "ramp-get-started",
       "description": "Hand your agent this playbook. It gets you set up on Ramp — or applying, if\nyou're new — plus the menu of everything else you can do. Use as the one-fetch\nentry point for Ramp across Claude Desktop, ChatGPT, Claude Code, Codex, and\nPerplexity.",
       "area": "Getting Started",
