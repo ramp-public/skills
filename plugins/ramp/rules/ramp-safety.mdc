@@ -24,26 +24,31 @@ account.
 
 ## Money formatting
 
-Amounts are not represented consistently across resources — convert before displaying or
-summing:
-
-- Transactions: **formatted strings** (e.g. `"$1,048.25"`, `"-$259.49"`). Strip `$` and `,`
-  before sorting or totaling. A leading `-$` is a refund — include it but call it out.
-- Bills: **numeric dollars** (e.g. `15000`). Use directly, no parsing.
+- For card transactions, display `amount` as returned. For arithmetic use signed
+  `amount_value` as a decimal in major units, grouped by `amount_currency`. Include
+  refunds with their sign. Never infer currency from "$", substitute the original
+  purchase amount, or sum formatted strings. If either field is unavailable,
+  flag the affected rows and label the subtotal partial.
+- For settled vendor spend, select cleared charges and verify the merchant.
+  Text search can also match a memo or cardholder. Keep authorizations separate.
+- For bills, show `amount` in major units with `currency`. Never divide by 100.
+  A matched invoice can be partially paid. Use dated payment allocations for paid
+  spend or show the bills separately and mark complete paid spend unavailable.
+- Keep totals and rankings within one currency. For example, USD 30, a USD 6
+  refund and CAD 450 give USD 24 and CAD 450. Never report $474.
 - Reimbursements: **dollars**.
 - Purchase order amounts: **numeric**.
 
-There is no unified spend endpoint — card charges (transactions) and bill payments (bills)
-are separate. Query both for complete vendor spend. Always show a currency symbol and two
-decimals when presenting amounts.
+Query both card charges and bills for complete vendor spend. Show currency codes
+when symbols are ambiguous.
 
 ## Reading data
 
-- Paginate every list/queue until the cursor is exhausted (`next_page_cursor` /
-  `page_cursor`) — a single page rarely returns everything.
+- Follow each tool’s pagination contract. If a queue is capped or a page is
+  unavailable, report partial coverage and avoid claiming a complete total.
 - Merchant/vendor names are not normalized (e.g. "Delta Air Lines" vs "Delta Airlines").
   Watch for variants, dedupe by stable IDs (e.g. `transaction_uuid`), and flag likely merges.
-- Sort queues by highest dollar amount first when presenting them for review.
+- Sort comparable amounts highest first within each queue and currency when presenting them for review.
 
 ## General
 
