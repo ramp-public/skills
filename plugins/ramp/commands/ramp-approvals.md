@@ -1,5 +1,5 @@
 ---
-description: Surface and clear your pending Ramp approval queue (transactions, bills, reimbursements, requests).
+description: Surface and clear your pending Ramp approval queue (transactions, bills, reimbursements, requests, travel).
 ---
 
 # /ramp-approvals
@@ -8,11 +8,15 @@ Review and act on everything awaiting your approval in Ramp.
 
 Use the `ramp-approval-dashboard` skill to:
 
-1. Fetch every pending queue and paginate each to completion — pending transactions, bills,
-   reimbursements, and requests (POs / fund requests).
-2. Present a single combined queue sorted by highest dollar amount first, grouped by type,
-   with a total. Convert amounts correctly (transactions are formatted strings, bills and
-   reimbursements are numeric dollars).
+1. Fetch transactions, bills, reimbursements, requests and travel requests. Follow
+   the dashboard’s pagination instructions for each. Pending reimbursements have
+   a limit only. Their `total_count` is an upper bound. Flag incomplete coverage.
+2. Group by queue, then currency. Show item counts and sort highest first within
+   each currency. Keep bill subtotals separate by `currency` in major units.
+   Never combine queues into one monetary total. For card subtotals use signed
+   `amount_value` grouped by `amount_currency`. Flag missing pairs as partial.
+   Show each travel request’s `total_amount` and any `soft_approval_notice`
+   verbatim. Follow `ramp-travel-request-approvals` for travel decisions.
 3. For any item the user wants to act on, fetch full details first, then confirm before
    executing. Rejections must include a clear reason. Never blind-approve, and confirm
    before any bulk action.
